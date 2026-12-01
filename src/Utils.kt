@@ -5,14 +5,29 @@ import kotlin.io.path.readText
 import kotlin.math.pow
 
 /**
- * Reads lines from the given input txt file.
+ * Reads an input file as lines.
+ * File name is constructed from year, day, and whether we are using test input
+ * defaults to year=2026,test=false
+ * Day = 1, test = true -> data/2026/Day01_test.txt
+ * Day = 3, Year = 2025 -> data/2025/Day03.txt
  */
-fun readInput(day: Int, year: Int = 26, test: Boolean = false) : List<String>  {
-    val dir = if (year == 26) "" else "$year/"
+fun readInput(day: Int, year: Int = 2026, test: Boolean = false) : List<String>  {
+    val dir = "$year/"
     val suffix = if (test) "_test" else ""
     val name = "Day${day.toString().padStart(2, '0')}"
     return Path("data/$dir$name$suffix.txt").readText().trim().lines()
 }
+
+/**
+ * Throws a useful exception if the input does not match expected
+ */
+fun test(input: Int, expected: Int) {
+    check(input == expected) { "Expected $expected, but got $input" }
+}
+fun test(input: Long, expected: Long) {
+    check(input == expected) { "Expected $expected, but got $input" }
+}
+
 /**
  * Convert string of digits to list of digits, ignoring any non-digit characters
  */

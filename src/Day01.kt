@@ -1,20 +1,25 @@
+fun List<String>.groupAndSort() = map { it.toInt() }
+    .groupingBy { it }
+    .eachCount().entries
+    .sortedBy{ it.value }
+    .map { it.key }
+
+
 fun main() {
-    fun part1(input: List<String>): Int {
-        return input.size
-    }
+    fun part1(input: List<String>): Int = input
+        .groupAndSort()
+        .takeLast(3)
+        .reduce(Int::times)
 
-    fun part2(input: List<String>): Int {
-        return input.size
-    }
+    fun part2(input: List<String>): Int = input
+        .groupAndSort()
+        .take(3)
+        .reduce(Int::times)
 
-    // Test if implementation meets criteria from the description, like:
-    check(part1(listOf("test_input")) == 1)
-
-    // Or read a large test input from the `src/Day01_test.txt` file:
     val testInput = readInput(1, test=true)
-    check(part1(testInput) == 1)
+    test(part1(testInput), 186276)
+    test(part2(testInput), 193050)
 
-    // Read the input from the `src/Day01.txt` file.
     val input = readInput(1)
     part1(input).println()
     part2(input).println()
