@@ -1,11 +1,11 @@
-fun List<String>.groupAndSort() = map { it.toInt() }
-    .groupingBy { it }
-    .eachCount().entries
-    .sortedBy{ it.value }
-    .map { it.key }
-
 
 fun main() {
+    fun List<String>.groupAndSort() = map { it.toInt() }
+        .groupingBy { it }
+        .eachCount().entries
+        .sortedBy{ it.value }
+        .map { it.key }
+
     fun part1(input: List<String>): Int = input
         .groupAndSort()
         .takeLast(3)
