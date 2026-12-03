@@ -1,8 +1,7 @@
-import java.math.BigInteger
-import java.security.MessageDigest
 import kotlin.io.path.Path
 import kotlin.io.path.readText
-import kotlin.math.pow
+
+typealias Coord = Pair<Int,Int>
 
 /**
  * Reads an input file as lines.
@@ -36,19 +35,16 @@ fun String.toDigits() = mapNotNull { it.digitToIntOrNull() }
 /**
  * Number formed by concatenation of digits
  */
-
 fun List<Long>.fromDigits() : Long = this.fold(0L) { acc, digit -> acc * 10 + digit }
-
-// integer exponentiation because we apparently can't have that
-fun Int.pow(exp: Int) = this.toDouble().pow(exp).toInt()
-/**
- * Converts string to md5 hash.
- */
-fun String.md5() = BigInteger(1, MessageDigest.getInstance("MD5").digest(toByteArray()))
-    .toString(16)
-    .padStart(32, '0')
 
 /**
  * The cleaner shorthand for printing output.
  */
 fun Any?.println() = println(this)
+
+/**
+ * Convert list of lines to a set of points with the given marker (defaults to #)
+ */
+fun List<String>.toGrid(mark: Char = '#') : Set<Coord> = flatMapIndexed { y, row ->
+    row.mapIndexedNotNull { x, c -> if (c == mark) x to y else null }
+}.toSet()
