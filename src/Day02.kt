@@ -11,43 +11,20 @@ fun main() {
         }
     fun Char.toNumber() = colorToNumber(this)
 
-    fun numberToColor(n: Int) : Char = "roygbv"[n]
-    fun Int.toColor() = numberToColor(this)
+    fun distance(pos: Int, target: Int) : Int =
+        if (pos == target) 6 else (target - pos + 6) % 6
 
-    fun distance(x: Int, y: Int) : Int = if (x == y) 6 else (y - x + 6) % 6
+    fun distanceTraveled(input: String) : Int =
+        input.map{ it.toNumber() }
+            .fold(0 to 0) { (total, curr), target ->
+                total + distance(curr, target) to target
+            }.first
 
-    fun part1(input: String): Int {
-        var total = 0
-        var pos = 0
-        for (c in input) {
-            val target = colorToNumber(c)
-            val dist = distance(pos, target)
-            total += dist
-            pos = target
-        }
-        return total
-    }
+    fun part1(input: String): Int = distanceTraveled(input)
 
-    fun bestRemaining(pos: Int, input: String): Int {
-        return "roygbv".filter { c -> input.contains(c) }
-            .associate { c -> c to distance(pos, colorToNumber(c)) }
-            .maxBy { it.value }
-            .key
-            .toNumber()
-    }
-
-    fun part2(input: String): Int {
-        var total = 0
-        var pos = 0
-        var remaining = input
-        while (remaining.isNotEmpty()) {
-            val best = bestRemaining(pos, remaining)
-            total += distance(pos, best)
-            pos = best
-            remaining = remaining.replaceFirst("${best.toColor()}", "")
-        }
-        return total
-    }
+    fun part2(input: String): Int  =
+        // it turns out that distance is monotone w.r.t distance from 0, so we can just do this
+        part1(input.toList().sortedBy { x -> distance( 0, x.toNumber()) }.reversed().joinToString(""))
 
     //val testInput = readInput(2, test=true).first()
     //test(part1(testInput),16)
