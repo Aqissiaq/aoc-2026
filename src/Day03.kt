@@ -1,5 +1,3 @@
-import kotlin.math.min
-
 val tests: List<Pair<List<String>,Int>> = listOf(
     (       "#.###\n" +
             ".##.#\n" +
@@ -61,32 +59,26 @@ val tests2: List<Pair<List<String>,Int>> = listOf(
 )
 
 fun main() {
-    fun Set<Coord>.hasSquare(corner: Coord, size: Int, rot: Int = 0) : Boolean =
-        this.contains(corner.first + size to corner.second + rot)
-                && this.contains(corner.first - rot to corner.second + size)
-                && this.contains(corner.first + size - rot to corner.second + size + rot)
+    fun Set<Coord>.hasSquare(topLeft: Coord, topRight: Coord) : Boolean {
+        val edge = rotate90(diff(topLeft, topRight))
+        return this.contains(add(topLeft, edge)) && this.contains(add(topRight, edge))
+    }
 
     fun part1(input: List<String>): Int {
         val grid: Set<Coord> = input.toGrid()
-        val bound = min(input.first().length, input.size)
 
-        return grid.sumOf { tree ->
-            (1..< bound).count { size ->
-                grid.hasSquare(tree, size)
-            }
+        return grid.sumOf { topLeft ->
+            grid.filter{ it.second == topLeft.second &&  it.first > topLeft.first }
+                .count { grid.hasSquare(topLeft, it) }
         }
     }
 
     fun part2(input: List<String>): Int {
         val grid: Set<Coord> = input.toGrid()
-        val bound = min(input.first().length, input.size)
 
-        return grid.sumOf { tree ->
-            (1..< bound).sumOf { size ->
-                (0..< bound).count { rot ->
-                    grid.hasSquare(tree, size, rot)
-                }
-            }
+        return grid.sumOf { topLeft ->
+            grid.filter{ it.second >= topLeft.second &&  it.first > topLeft.first }
+                .count { grid.hasSquare(topLeft, it) }
         }
     }
 

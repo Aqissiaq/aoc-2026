@@ -2,7 +2,7 @@ import kotlin.io.path.Path
 import kotlin.io.path.readText
 
 typealias Coord = Pair<Int,Int>
-
+typealias Dir = Pair<Int,Int>
 /**
  * Reads an input file as lines.
  * File name is constructed from year, day, and whether we are using test input
@@ -48,3 +48,9 @@ fun Any?.println() = println(this)
 fun List<String>.toGrid(mark: Char = '#') : Set<Coord> = flatMapIndexed { y, row ->
     row.mapIndexedNotNull { x, c -> if (c == mark) x to y else null }
 }.toSet()
+
+fun add(a: Coord, b: Dir): Coord = Coord(a.first + b.first, a.second + b.second)
+fun diff(a: Coord, b: Coord) : Dir = Coord(a.first - b.first, b.second - a.second)
+fun rotate90(dir: Dir) :  Dir = Dir(dir.second, dir.first)
+
+//fun manhattan(a: Coord, b: Coord): Int = abs(a.x() - b.x()) + abs(a.y() - b.y())
