@@ -54,3 +54,16 @@ fun diff(a: Coord, b: Coord) : Dir = Coord(a.first - b.first, b.second - a.secon
 fun rotate90(dir: Dir) :  Dir = Dir(dir.second, dir.first)
 
 //fun manhattan(a: Coord, b: Coord): Int = abs(a.x() - b.x()) + abs(a.y() - b.y())
+fun <T> List<T>.permutationsWithReplacement(length: Int): Sequence<List<T>> = sequence {
+    if (length == 0) {
+        yield(emptyList())
+        return@sequence
+    }
+    if (isEmpty()) return@sequence
+
+    for (prefix in permutationsWithReplacement(length - 1)) {
+        for (element in this@permutationsWithReplacement) {
+            yield(prefix + element)
+        }
+    }
+}
