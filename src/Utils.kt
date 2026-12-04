@@ -52,18 +52,19 @@ fun List<String>.toGrid(mark: Char = '#') : Set<Coord> = flatMapIndexed { y, row
 fun add(a: Coord, b: Dir): Coord = Coord(a.first + b.first, a.second + b.second)
 fun diff(a: Coord, b: Coord) : Dir = Coord(a.first - b.first, b.second - a.second)
 fun rotate90(dir: Dir) :  Dir = Dir(dir.second, dir.first)
-
 //fun manhattan(a: Coord, b: Coord): Int = abs(a.x() - b.x()) + abs(a.y() - b.y())
-fun <T> List<T>.permutationsWithReplacement(length: Int): Sequence<List<T>> = sequence {
-    if (length == 0) {
-        yield(emptyList())
-        return@sequence
-    }
-    if (isEmpty()) return@sequence
 
-    for (prefix in permutationsWithReplacement(length - 1)) {
-        for (element in this@permutationsWithReplacement) {
-            yield(prefix + element)
-        }
+/**
+ * n-ary zip
+ * OBS: non-standard behavior: we keep going until *all* sequences are empty
+ */
+fun <T> Iterable<Sequence<T>>.zipNary(): Sequence<List<T>> = sequence {
+    fun <T> Iterator<T>.nextOrNull(): T? = if (hasNext()) next() else null
+
+    val iterators = map { it.iterator() }
+    if (iterators.isEmpty()) return@sequence
+
+    while (iterators.any { it.hasNext() }) {
+        yield(iterators.mapNotNull { it.nextOrNull() })
     }
 }
