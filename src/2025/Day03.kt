@@ -14,7 +14,8 @@ fun maxJoltageAux(bank: List<Long>, length: Int) : List<Long> {
     return listOf(best) + maxJoltageAux(bank.drop(bestIdx + 1), length - 1)
 }
 
-fun maxJoltage(bank: List<Long>, activate: Int = 2) : Long = maxJoltageAux(bank, activate).fromDigits()
+fun maxJoltage(bank: List<Long>, activate: Int = 2) : Long =
+    maxJoltageAux(bank, activate).map{it.toInt()}.fromDigits()
 
 fun main() {
     fun part1(input: List<String>): Long {

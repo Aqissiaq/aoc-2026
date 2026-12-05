@@ -35,7 +35,7 @@ fun String.toDigits() = mapNotNull { it.digitToIntOrNull() }
 /**
  * Number formed by concatenation of digits
  */
-fun List<Long>.fromDigits() : Long = this.fold(0L) { acc, digit -> acc * 10 + digit }
+fun List<Int>.fromDigits() : Long = this.fold(0L) { acc, digit -> acc * 10 + digit.toLong() }
 
 /**
  * The cleaner shorthand for printing output.
