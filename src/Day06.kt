@@ -54,57 +54,56 @@ fun main() {
         }.keys.toList().first()
     }
 
-    fun findCandidates(distances: Map<Int, Map<Int, Int>>, waypoints: List<Pair<Int, Coord>>, target: Int): List<Coord> {
-        val waypointDists = waypoints.map { (id, p) ->
-            val d = distances[id]!![target]
-            Pair(p, d)
-        }
+    fun Map<Int, Map<Int, Int>>.lookup(source: Int, target: Int) =
+        this[source]!![target]!!
 
-        return (0..100).flatMap { x ->
-            (0..100).mapNotNull { y ->
-                if (waypointDists.all { (p, d) ->
-                        manhattan(x to y, p) == d})
-                    Pair(x, y)
-                else
-                    null
-            }
-        }
-    }
+    fun List<List<Int>>.coordOf(needle: Int) : Coord = indices.firstNotNullOfOrNull { row ->
+        val col = this[row].indexOf(needle)
+        if (col == -1) null else Coord(col, row)
+    }!!
 
-    // restart again?
-    // 1. identify one corner (done)
-    // 2. identify another (non-diagonal) corner (also done)
-    // 3. determine grid positions by distance from two corners?
-    // 3a. mathssss
-    // 4. now that we have a grid, try to rotate and flip it
-
-    fun part2(input: List<String>, test: Boolean = false): Int {
+    fun part2(input: List<String>, test: Boolean = false) : Coord {
         val graph = buildGraph(input)
         val corners = graph.filter { it.value.size == 2 }.keys
-        val distances = graph.keys.map { mapOf(it to dijkstra(graph, it)) }
+        val distance = graph.keys.map { mapOf(it to dijkstra(graph, it)) }
             .reduce { acc, map ->
                 acc + map
             }
 
-        val target = if (test) 7 else 2026
-        val d1 = distances[1]!![target]
-        val d2 = distances[2]!![target]
-        val d3 = distances[3]!![target]
+        // pick an arbitrary corner and one of its neighboring corners and designate them the top of the grid
+        val topLeft = corners.first()
+        val topRight: Int = corners.minus(topLeft)
+            .minBy { distance.lookup(topLeft, it) }
+
+        // construct grid by distances to top left and top right corner
+        // sum stays constant across rows, and distance to the leftmost corner increases across columns
+        val grid = graph.keys
+            .groupBy{ distance.lookup(it, topLeft) + distance.lookup(it, topRight) }
+            .toSortedMap()
+            .map { (_, v) -> v.sortedBy { distance.lookup(it, topLeft) }}
+            .toList()
 
         val p1 = if (test) Pair(11, 20) else Pair(47, 30)
         val p2 = if (test) Pair(10, 22) else Pair(29, 59)
         val p3 = if (test) Pair(12, 20) else Pair(56, 35)
+        val target = if (test) 7 else 2026
 
-        findCandidates(distances, listOf(1 to p1, 2 to p2, 3 to p3), target).forEach {
-            println("${it.first},${it.second}")
+        // try all orientations and see if it is offset by a fixed vector
+        for (orientation in grid.allOrientations()) {
+            val offset1 = diff(p1, orientation.coordOf(1))
+            val offset2 = diff(p2, orientation.coordOf(2))
+            val offset3 = diff(p3, orientation.coordOf(3))
+
+            if (offset1 == offset2 && offset2 == offset3) {
+                return add(orientation.coordOf(target), offset1)
+            }
         }
-    return 1
+        return Pair(-1, -1)
     }
-
 
     val testInput = readInput(6, test=true)
     test(part1(testInput),6)
-    test(part2(testInput, test = true),1)
+    test(part2(testInput, test = true),Pair(12,22))
 
     val input = readInput(6)
     part1(input).println()

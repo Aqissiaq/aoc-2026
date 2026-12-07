@@ -59,6 +59,8 @@ val tests2: List<Pair<List<String>,Int>> = listOf(
 )
 
 fun main() {
+    fun diff(a: Coord, b: Coord) : Dir = Coord(a.first - b.first, b.second - a.second)
+
     fun Set<Coord>.hasSquare(topLeft: Coord, topRight: Coord) : Boolean {
         val edge = rotate90(diff(topLeft, topRight))
         return this.contains(add(topLeft, edge)) && this.contains(add(topRight, edge))

@@ -21,10 +21,7 @@ fun readInput(day: Int, year: Int = 2026, test: Boolean = false) : List<String> 
 /**
  * Throws a useful exception if the input does not match expected
  */
-fun test(input: Int, expected: Int) {
-    check(input == expected) { "Expected $expected, but got $input" }
-}
-fun test(input: Long, expected: Long) {
+fun <T> test(input: T, expected: T) {
     check(input == expected) { "Expected $expected, but got $input" }
 }
 
@@ -51,7 +48,7 @@ fun List<String>.toGrid(mark: Char = '#') : Set<Coord> = flatMapIndexed { y, row
 }.toSet()
 
 fun add(a: Coord, b: Dir): Coord = Coord(a.first + b.first, a.second + b.second)
-fun diff(a: Coord, b: Coord) : Dir = Coord(a.first - b.first, b.second - a.second)
+fun diff(a: Coord, b: Coord) : Dir = Coord(a.first - b.first, a.second - b.second)
 fun rotate90(dir: Dir) :  Dir = Dir(dir.second, dir.first)
 fun manhattan(a: Coord, b: Coord): Int = abs(a.first - b.first) + abs(a.second - b.second)
 
@@ -82,4 +79,24 @@ fun <T> Iterable<Sequence<T>>.zip(): Sequence<List<T>> = sequence {
     while (iterators.all{ it.hasNext() }) {
         yield(iterators.mapNotNull { it.nextOrNull() })
     }
+}
+
+/**
+ * Some matrix functions
+ */
+// mirror a 2d (row-first) matrix across the diagonal
+fun <T> List<List<T>>.transpose() : List<List<T>> =
+    (this[0].indices).map { j -> (this.indices).map { i -> this[i][j] } }
+// mirror a 2d (row-first) matrix across the horizontal axis
+fun <T> List<List<T>>.flip() : List<List<T>> =
+    this.reversed()
+// rotate a 2d (row-first) matrix 90 degrees clockwise
+fun <T> List<List<T>>.rotate() = this.flip().transpose()
+// generate all orientations in D_8 by rotation and mirroring
+fun <T> List<List<T>>.allOrientations() : List<List<List<T>>> {
+    val rots = generateSequence(this) { it.rotate() }
+        .take(4)
+        .toList()
+    val refls = rots.map { it.flip() }
+    return rots + refls
 }
