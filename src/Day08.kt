@@ -27,22 +27,18 @@ fun main() {
 
     fun part2(seed: String, start: Int, length: Int): String {
         val offset = seed.length
-        // this "dp" approach turns out to be necessary to not blow the stack :o
-        val dp: HashMap<Long,Char> =
-            seed.mapIndexed { i, c -> i.toLong() to c}.toMap(HashMap())
 
         fun characterAt(position: Long) : Char {
-            dp[position]?.let { return it }
+            if (position < offset) return seed[position.toInt()]
 
-            // inverse trianglenumbers to figure out which iteratin produced this number
+            // inverse triangle numbers to figure out which iteration produced this number
             val offsetPos = position - offset
-            val iteration = ((sqrt(((8*offsetPos) + 1).toDouble()) - 1) / 2).toLong()
+            val iteration = ((sqrt((8*offsetPos + 1).toDouble()) - 1) / 2).toLong()
             val fromEnd = offsetPos - triangleNumber(iteration)
             val source = 2 * iteration - fromEnd
 
             return characterAt(source)
         }
-
         val realStart = start - 1 + 100000000000000
         return (realStart ..< realStart + length)
             .map { characterAt(it) }
