@@ -48,10 +48,13 @@ fun List<String>.toGrid(mark: Char = '#') : Set<Coord> = flatMapIndexed { y, row
 }.toSet()
 
 fun add(a: Coord, b: Dir): Coord = Coord(a.first + b.first, a.second + b.second)
+operator fun Coord.plus(other: Coord): Coord = add(this, other)
 fun diff(a: Coord, b: Coord) : Dir = Coord(a.first - b.first, a.second - b.second)
+operator fun Coord.minus(other: Coord) : Dir = diff(this, other)
 fun rotate90(dir: Dir) :  Dir = Dir(dir.second, dir.first)
 fun manhattan(a: Coord, b: Coord): Int = abs(a.first - b.first) + abs(a.second - b.second)
-
+operator fun Coord.compareTo(b: Pair<Int, Int>): Int =
+    compareValuesBy(this, b, { it.first }, { it.second })
 /**
  * n-ary zip
  * OBS: non-standard behavior: we keep going until *all* sequences are empty
