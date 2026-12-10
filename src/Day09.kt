@@ -2,7 +2,6 @@
  * completely new approach:
  * consider the set of *edges* to each grid square
  * each edge eiter CAN, CANNOT, or MUST connect
- * if there are exactly two CANs, we connect them
  * if there are exactly two MUSTS, we connect them
  * if there are exactly two CANNOTs we connect them
  * -> should be all?
@@ -22,12 +21,7 @@ class Edge private constructor(val from: Coord, val to: Coord) {
             if (a <= b) Edge(a, b) else Edge(b, a)
     }
 }
-val directions = listOf(
-    0 to -1 // up
-    ,0 to 1 // down
-    ,-1 to 0 // left
-    ,1 to 0 // right
-)
+
 fun main() {
     fun cost(trace: Trace, pos: Coord) : Long  {
         val factor = 1000*pos.first + (pos.second + 1)
@@ -49,7 +43,7 @@ fun main() {
     fun totalCost(board: Board) : Long =
         board.map { e -> cost(e.value, e.key) }.sum()
 
-    fun Board.pprint(): Unit {
+    fun Board.pprint() {
         this.toList().groupBy { it.first.second }.toSortedMap().forEach { (_, row) ->
             println(row.map{it.second}.joinToString(""))
         }

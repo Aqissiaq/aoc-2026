@@ -55,6 +55,12 @@ fun rotate90(dir: Dir) :  Dir = Dir(dir.second, dir.first)
 fun manhattan(a: Coord, b: Coord): Int = abs(a.first - b.first) + abs(a.second - b.second)
 operator fun Coord.compareTo(b: Pair<Int, Int>): Int =
     compareValuesBy(this, b, { it.first }, { it.second })
+val directions = listOf(
+    0 to -1 // up
+    ,0 to 1 // down
+    ,-1 to 0 // left
+    ,1 to 0 // right
+)
 /**
  * n-ary zip
  * OBS: non-standard behavior: we keep going until *all* sequences are empty
@@ -83,6 +89,47 @@ fun <T> Iterable<Sequence<T>>.zip(): Sequence<List<T>> = sequence {
         yield(iterators.mapNotNull { it.nextOrNull() })
     }
 }
+fun <T> Iterable<T>.split(delim: T): List<List<T>> {
+    return sequence {
+        val currentList = mutableListOf<T>()
+        for (elem in this@split) {
+            if (elem == delim) {
+                yield(currentList.toList())
+                currentList.clear()
+            } else {
+                currentList.add(elem)
+            }
+        }
+        yield(currentList.toList())
+    }.toList()
+}
+
+fun <T> product(vararg iterables: List<T>): Sequence<List<T>> = sequence {
+
+    require(iterables.map { it.size.toLong() }.reduce(Long::times) <= Int.MAX_VALUE) {
+        "Cartesian product function can produce result whose size does not exceed Int.MAX_VALUE"
+    }
+
+    val numberOfIterables = iterables.size
+    val lstLengths = ArrayList<Int>()
+    val lstRemaining = ArrayList(listOf(1))
+
+    iterables.reversed().forEach {
+        lstLengths.add(0, it.size)
+        lstRemaining.add(0, it.size * lstRemaining[0])
+    }
+
+    val nProducts = lstRemaining.removeAt(0)
+
+    (0 until nProducts).forEach { product ->
+        val result = ArrayList<T>()
+        (0 until numberOfIterables).forEach { iterableIndex ->
+            val elementIndex = product / lstRemaining[iterableIndex] % lstLengths[iterableIndex]
+            result.add(iterables[iterableIndex][elementIndex])
+        }
+        yield(result.toList())
+    }
+}
 
 /**
  * Some matrix functions
@@ -102,4 +149,30 @@ fun <T> List<List<T>>.allOrientations() : List<List<List<T>>> {
         .toList()
     val refls = rots.map { it.flip() }
     return rots + refls
+}
+
+/**
+ * Graph functions
+ */
+typealias Graph<T> = Map<T, Set<T>>
+
+// Returns a map of distances from source
+fun <T> dijkstra(graph: Graph<T>, source: T) : Map<T, Int> {
+    val q = mutableListOf<T>()
+    val dist: MutableMap<T, Int> = mutableMapOf()
+
+    q.add(source)
+    dist[source] = 0
+    while (q.isNotEmpty()) {
+        val u = q.filter { dist.contains(it) }.minBy { dist[it]!! }
+        q.remove(u)
+        for (v in graph[u]!!) {
+            val alt = dist[u]!! + 1
+            if (!dist.contains(v) || alt < dist[v]!!) {
+                dist[v] = alt
+                q.add(v)
+            }
+        }
+    }
+    return dist.toMap()
 }

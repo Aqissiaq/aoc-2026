@@ -4,26 +4,6 @@ fun main() {
         return Pair(fst.toInt(), connections.split(",").map { it.toInt() } )
     }
 
-    fun dijkstra(graph: Map<Int, Set<Int>>, source: Int) : Map<Int, Int> {
-        val q = mutableListOf<Int>()
-        val dist: MutableMap<Int, Int> = mutableMapOf()
-
-        q.add(source)
-        dist[source] = 0
-        while (q.isNotEmpty()) {
-            val u = q.filter { dist.contains(it) }.minBy { dist[it]!! }
-            q.remove(u)
-            for (v in graph[u]!!) {
-                val alt = dist[u]!! + 1
-                if (!dist.contains(v) || alt < dist[v]!!) {
-                    dist[v] = alt
-                    q.add(v)
-                }
-            }
-        }
-        return dist.toMap()
-    }
-
     fun List<Int>.allEqual() = this.all { it == this.first() }
 
     fun buildGraph(input: List<String>) : Map<Int, Set<Int>> {
